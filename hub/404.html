@@ -1,0 +1,17 @@
+<!--
+  Default 404 content, shared by every spoke.
+  The root /404.html (required by the platform) fetches this file's <main>
+  and swaps it in unless the active spoke ships its own spokes/<brand>/404.html
+  with a <main> element (see spokes/pon/404.html for the override contract).
+-->
+<main class="error">
+  <div class="section">
+    <svg viewBox="1 0 38 18" class="error-number">
+      <text x="0" y="17">404</text>
+    </svg>
+    <h2 class="error-message">Page Not Found</h2>
+    <p class="button-container">
+      <a href="/" class="button secondary error-button-home">Go home</a>
+    </p>
+  </div>
+</main>
