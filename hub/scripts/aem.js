@@ -188,7 +188,8 @@ function setup(importUrl = import.meta.url) {
   window.hlx.RUM_MANUAL_ENHANCE = true;
   window.hlx.lighthouse = new URLSearchParams(window.location.search).get('lighthouse') === 'on';
 
-  [window.hlx.codeBasePath] = new URL(importUrl).pathname.split('/scripts/');
+  // aem.js lives at `${codeBasePath}/hub/scripts/aem.js`
+  [window.hlx.codeBasePath] = new URL(importUrl).pathname.split('/hub/scripts/');
 }
 
 /**
@@ -442,17 +443,25 @@ function wrapTextNodes(block) {
 
 /**
  * Add <img> for icon, prefixed with codeBasePath and optional prefix.
+ * If the icon is not found under `prefix` and a `fallbackPrefix` is given
+ * (e.g. a spoke icon that doesn't override the hub one), retry there once.
  * @param {Element} [span] span element with icon classes
  * @param {string} [prefix] prefix to be added to icon src
  * @param {string} [alt] alt text to be added to icon
+ * @param {string} [fallbackPrefix] prefix to retry with if `prefix` 404s
  */
-function decorateIcon(span, prefix = '', alt = '') {
+function decorateIcon(span, prefix = '', alt = '', fallbackPrefix = '') {
   if (span.hasChildNodes()) return; // already decorated
   const iconName = Array.from(span.classList)
     .find((c) => c.startsWith('icon-'))
     .substring(5);
   const img = document.createElement('img');
   img.dataset.iconName = iconName;
+  if (fallbackPrefix && fallbackPrefix !== prefix) {
+    img.addEventListener('error', () => {
+      img.src = `${window.hlx.codeBasePath}${fallbackPrefix}/icons/${iconName}.svg`;
+    }, { once: true });
+  }
   img.src = `${window.hlx.codeBasePath}${prefix}/icons/${iconName}.svg`;
   img.alt = alt;
   img.loading = 'lazy';
@@ -465,11 +474,12 @@ function decorateIcon(span, prefix = '', alt = '') {
  * Add <img> for icons, prefixed with codeBasePath and optional prefix.
  * @param {Element} [element] Element containing icons
  * @param {string} [prefix] prefix to be added to icon the src
+ * @param {string} [fallbackPrefix] prefix to retry with if `prefix` 404s
  */
-function decorateIcons(element, prefix = '') {
+function decorateIcons(element, prefix = '', fallbackPrefix = '') {
   const icons = element.querySelectorAll('span.icon');
   icons.forEach((span) => {
-    decorateIcon(span, prefix);
+    decorateIcon(span, prefix, '', fallbackPrefix);
   });
 }
 

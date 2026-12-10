@@ -63,6 +63,11 @@ export async function runHook(name, ...args) {
 
 export async function loadSpokeStyles() {
   if (!state.spokeBase) return;
-  const { loadCSS } = await import('../../scripts/aem.js');
+  const { loadCSS } = await import('./aem.js');
   await loadCSS(`${state.spokeBase}/styles/theme.css`);
+}
+
+// Base path of the active spoke (e.g. '/spokes/pon'), or null when on the hub.
+export function getSpokeBase() {
+  return state.spokeBase;
 }

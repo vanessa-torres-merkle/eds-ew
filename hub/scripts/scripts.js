@@ -13,11 +13,11 @@ import {
   buildBlock,
 } from './aem.js';
 
-import { initSite, getSiteConfig, decorateLinks } from '../hub/scripts/site.js';
+import { initSite, getSiteConfig, decorateLinks } from './site.js';
 
 import {
-  initLayers, loadSpokeStyles, runHook, resolveTemplate,
-} from '../hub/scripts/layers.js';
+  initLayers, loadSpokeStyles, runHook, resolveTemplate, getSpokeBase,
+} from './layers.js';
 
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
   const innerTT = window.trustedTypes.createPolicy('tt-inner', {
@@ -49,6 +49,13 @@ if (window.trustedTypes && window.trustedTypes.createPolicy) {
  */
 async function loadFonts() {
   await loadCSS(`${window.hlx.codeBasePath}/hub/styles/fonts.css`);
+  // spokes can ship their own @font-face declarations (optional file)
+  const spokeBase = getSpokeBase();
+  if (spokeBase) {
+    await loadCSS(`${window.hlx.codeBasePath}${spokeBase}/styles/fonts.css`).catch(() => {
+      // no spoke-specific fonts.css, hub fonts are enough
+    });
+  }
   try {
     if (!window.location.hostname.includes('localhost')) sessionStorage.setItem('fonts-loaded', 'true');
   } catch (e) {
@@ -90,7 +97,7 @@ function buildAutoBlocks(main) {
     const fragments = [...main.querySelectorAll('a[href*="/fragments/"]')].filter((f) => !f.closest('.fragment'));
     if (fragments.length > 0) {
       // eslint-disable-next-line import/no-cycle
-      import('../hub/blocks/fragment/fragment.js').then(({ loadFragment }) => {
+      import('../blocks/fragment/fragment.js').then(({ loadFragment }) => {
         fragments.forEach(async (fragment) => {
           try {
             const { pathname } = new URL(fragment.href);
@@ -156,7 +163,9 @@ function decorateButtons(main) {
 // eslint-disable-next-line import/prefer-default-export
 export function decorateMain(main) {
   decorateButtons(main);
-  decorateIcons(main, '/hub'); // icons live in /hub/icons
+  // icons live in /hub/icons by default; spokes may override with their own /icons
+  const spokeBase = getSpokeBase();
+  decorateIcons(main, spokeBase || '/hub', spokeBase ? '/hub' : '');
   buildAutoBlocks(main);
   decorateSections(main);
   decorateBlocks(main);

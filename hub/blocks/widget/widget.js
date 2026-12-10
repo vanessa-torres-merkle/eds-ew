@@ -1,4 +1,4 @@
-import { loadCSS } from '../../../scripts/aem.js';
+import { loadCSS } from '../../scripts/aem.js';
 
 /**
  * Parses a widget href into folder path and name.

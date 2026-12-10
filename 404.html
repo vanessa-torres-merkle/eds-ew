@@ -14,7 +14,34 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta property="og:title" content="Page not found">
-  <script nonce="aem" src="/scripts/scripts.js" type="module"></script>
+  <script nonce="aem" type="module">
+    // Hub owns the default 404 content; a spoke can override it with its own
+    // spokes/<brand>/404.html (see hub/404.html for the contract). Falls back
+    // to the inline <main> below if brand detection or both fetches fail.
+    import { initSite, getSiteConfig } from '/hub/scripts/site.js';
+
+    async function fetchMain(url) {
+      try {
+        const resp = await fetch(url);
+        if (!resp.ok) return null;
+        const html = await resp.text();
+        return new DOMParser().parseFromString(html, 'text/html').querySelector('main');
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function loadBrand404() {
+      await initSite();
+      const { brand } = getSiteConfig();
+      const spokeMain = brand && brand !== 'hub' ? await fetchMain(`/spokes/${brand}/404.html`) : null;
+      const main = spokeMain || await fetchMain('/hub/404.html');
+      if (main) document.querySelector('main').replaceWith(main);
+    }
+
+    await loadBrand404();
+  </script>
+  <script nonce="aem" src="/hub/scripts/scripts.js" type="module"></script>
   <script nonce="aem" type="module">
     window.addEventListener('load', () => {
       if (document.referrer) {
@@ -32,10 +59,10 @@
     });
   </script>
   <script nonce="aem" type="module">
-    import { sampleRUM } from "../../../../scripts/aem.js";
+    import { sampleRUM } from "/hub/scripts/aem.js";
     sampleRUM('404', { source: document.referrer });
   </script>
-  <link rel="stylesheet" href="/styles/styles.css">
+  <link rel="stylesheet" href="/hub/styles/styles.css">
   <style>
     main.error {
       min-height: calc(100vh - var(--nav-height));
@@ -51,7 +78,7 @@
       font-family: monospace;
     }
   </style>
-  <link rel="stylesheet" href="/styles/lazy-styles.css">
+  <link rel="stylesheet" href="/hub/styles/lazy-styles.css">
 </head>
 
 <body>

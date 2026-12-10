@@ -1,4 +1,4 @@
-import { toCamelCase, toClassName } from '../../../scripts/aem.js';
+import { toCamelCase, toClassName } from '../../scripts/aem.js';
 
 /**
  * Creates an HTML element with an optional class name
