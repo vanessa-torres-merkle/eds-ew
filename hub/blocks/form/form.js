@@ -116,6 +116,21 @@ function buildOptionInput(field, option) {
 }
 
 /**
+ * Enforces "at least one checked" on a group of checkboxes, since HTML's
+ * native `required` attribute would otherwise demand every checkbox be
+ * checked independently.
+ * @param {Array<HTMLInputElement>} inputs - Checkboxes in the group
+ */
+function enforceCheckboxGroupRequired(inputs) {
+  const validate = () => {
+    const message = inputs.some((i) => i.checked) ? '' : 'Please check at least one option.';
+    inputs.forEach((i) => i.setCustomValidity(message));
+  };
+  inputs.forEach((i) => i.addEventListener('change', validate));
+  validate();
+}
+
+/**
  * Creates a fieldset containing radio/checkbox options
  * @param {Object} field - Field configuration object
  * @param {string} controlled - Controlled field name
@@ -123,9 +138,10 @@ function buildOptionInput(field, option) {
  */
 function buildOptions(field, controlled) {
   const {
-    type, options, label, required,
+    type, options, label, required, default: defaultValue,
   } = field;
-  if (!options) return null;
+  // a standalone checkbox (no authored Options list) is a single boolean option
+  const optionList = options ? options.split(',') : [defaultValue || 'true'];
 
   const fieldset = createElement('fieldset', `form-field ${type}-field`);
   if (controlled) {
@@ -135,14 +151,23 @@ function buildOptions(field, controlled) {
   }
   fieldset.append(buildLabel(label, 'legend', null, required === 'true'));
 
-  options.split(',').forEach((o) => {
+  const inputs = optionList.map((o) => {
     const option = o.trim();
     const input = buildOptionInput(field, option);
     const span = createElement('span');
-    const labelEl = buildLabel(option, 'label', input.id);
+    const labelEl = buildLabel(options ? option : label, 'label', input.id);
     labelEl.prepend(input, span);
     fieldset.append(labelEl);
+    return input;
   });
+
+  // a single checkbox keeps native `required` (e.g. "I agree to..."); a
+  // multi-option checkbox group only needs at least one option checked, since
+  // native `required` would otherwise demand every checkbox be checked
+  if (type === 'checkbox' && required === 'true' && inputs.length > 1) {
+    inputs.forEach((input) => { input.required = false; });
+    enforceCheckboxGroupRequired(inputs);
+  }
 
   return fieldset;
 }
