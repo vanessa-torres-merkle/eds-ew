@@ -1,0 +1,78 @@
+# query.yaml - index definition for PON (spoke)
+#
+# Suggested location in the repo:  config/sites/<site>/query.yaml
+# Pushed to the Configuration Service at:
+#   https://admin.hlx.page/config/<ORG>/sites/<SITE>/content/query.yaml
+#
+# Note: the index name must NOT be "default" (avoid reserved-looking names).
+# Use something site-specific, e.g. "<site>-global".
+
+version: 1
+
+indices:
+  pon-global:
+    # Which pages are indexed
+    include:
+      - '/**'
+    exclude:
+      - '/**.json'
+      - '/nav'
+      - '/footer'
+      - '/fragments/**'
+      - '/metadata/**'
+      - '/drafts/**'
+
+    # Where the generated index is served from
+    target: /query-index.json
+
+    # Properties extracted from each page
+    properties:
+      title:
+        select: main h1:first-of-type
+        value: |
+          textContent(el)
+      description:
+        select: head > meta[name="description"]
+        value: |
+          attribute(el, "content")
+      image:
+        select: head > meta[property="og:image"]
+        value: |
+          match(attribute(el, "content"), "https?://[^/]+(/.*)")
+      robots:
+        select: head > meta[name="robots"]
+        value: |
+          attribute(el, "content")
+      template:
+        select: head > meta[name="template"]
+        value: |
+          attribute(el, "content")
+      lastModified:
+        select: none
+        value: |
+          parseTimestamp(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
+
+  # Optional second index, e.g. a scoped one for articles
+  pon-articles:
+    include:
+      - '/articles/**'
+    exclude:
+      - '/articles/**.json'
+    target: /articles/query-index.json
+    properties:
+      title:
+        select: main h1:first-of-type
+        value: |
+          textContent(el)
+      author:
+        select: head > meta[name="author"]
+        value: |
+          attribute(el, "content")
+      publicationDate:
+        select: head > meta[name="publication-date"]
+        value: |
+          parseTimestamp(attribute(el, "content"), "MM-DD-YYYY")
+      tags:
+        select: head > meta[property="article:tag"]
+        values: |
+          attribute(el, "content")
