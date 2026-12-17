@@ -1,4 +1,4 @@
 export default function decorate(main) {
-  // add to what the hub template produced
-  main.querySelector('.article-header')?.classList.add('spoke-a-header');
+  const h1 = main.querySelector('h1');
+  if (h1) h1.insertAdjacentHTML('afterend', '<p class="byline">PON editorial team - article</p>');
 }

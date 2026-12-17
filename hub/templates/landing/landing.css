@@ -1,0 +1,8 @@
+body.landing main .section > div {
+    max-width: 800px;
+    margin-inline: auto;
+}
+body.landing .byline {
+    color: yellowgreen;
+    font-weight: bold;
+}
