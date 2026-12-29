@@ -3,6 +3,7 @@ body.article main .section > div {
     margin-inline: auto;
     background-color: darkgray;
 }
+
 body.article .byline {
     color: var(--text-color);
     font-style: italic;

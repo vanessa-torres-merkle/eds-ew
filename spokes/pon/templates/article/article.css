@@ -2,6 +2,7 @@ body.article main .section > div {
     max-width: 800px;
     margin-inline: auto;
 }
+
 body.article .byline {
     color: orangered;
     font-weight: bold;

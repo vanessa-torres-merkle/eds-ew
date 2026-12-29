@@ -1,6 +1,7 @@
+// eslint-disable-next-line import/no-cycle
 import { decorateMain } from '../../scripts/scripts.js';
 import { loadSections } from '../../scripts/aem.js';
-import { fetchFragment } from '../../scripts/fragment-resolver.js';
+import fetchFragment from '../../scripts/fragment-resolver.js';
 
 export async function loadFragment(path) {
   if (!path) return null;
